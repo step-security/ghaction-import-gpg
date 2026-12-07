@@ -1,0 +1,17 @@
+{
+  "$comment": "Managed automatically when syncing with upstream. Do not edit by hand.",
+  "schema_version": 1,
+  "onboarding_type": "copied",
+  "action_type": "node",
+  "upstream": {
+    "repository": "crazy-max/ghaction-import-gpg",
+    "synced_tag": "v7.0.0",
+    "synced_commit": "2dc316deee8e90f13e1a351ab510b4d5bc0c82cd",
+    "archived": false
+  },
+  "build": {
+    "package_manager": "yarn@4.12.0",
+    "node_version": "24",
+    "script": "all"
+  }
+}
