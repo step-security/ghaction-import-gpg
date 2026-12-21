@@ -16,10 +16,20 @@ export interface Inputs {
 }
 
 export async function getInputs(): Promise<Inputs> {
+  const gpgPrivateKey = core.getInput('gpg_private_key', {required: true});
+  core.setSecret(gpgPrivateKey);
+  const passphrase = core.getInput('passphrase');
+  if (passphrase) {
+    core.setSecret(passphrase);
+  }
+  const trustLevel = core.getInput('trust_level');
+  if (trustLevel && !/^[1-5]$/.test(trustLevel)) {
+    throw new Error('trust_level must be a single digit from 1 to 5');
+  }
   return {
-    gpgPrivateKey: core.getInput('gpg_private_key', {required: true}),
-    passphrase: core.getInput('passphrase'),
-    trustLevel: core.getInput('trust_level'),
+    gpgPrivateKey,
+    passphrase,
+    trustLevel,
     gitConfigGlobal: core.getBooleanInput('git_config_global'),
     gitUserSigningkey: core.getBooleanInput('git_user_signingkey'),
     gitCommitGpgsign: core.getBooleanInput('git_commit_gpgsign'),

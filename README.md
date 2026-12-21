@@ -28,7 +28,7 @@ ___
 * Works on Linux, macOS and Windows [virtual environments](https://help.github.com/en/articles/virtual-environments-for-github-actions#supported-virtual-environments-and-hardware-resources)
 * Allow seeding the internal cache of `gpg-agent` with provided passphrase
 * Signing-only subkeys support
-* Purge imported GPG key, cache information and kill agent from runner
+* Remove newly imported keys and stop the GnuPG agent during cleanup
 * (Git) Enable signing for Git commits, tags and pushes
 * (Git) Configure and check committer info against GPG key
 
@@ -41,14 +41,8 @@ export the GPG private key as an ASCII armored version to your clipboard:
 # macOS
 gpg --armor --export-secret-key joe@foo.bar | pbcopy
 
-# Ubuntu (assuming GNU base64)
-gpg --armor --export-secret-key joe@foo.bar -w0 | xclip
-
-# Arch
+# Ubuntu, Arch, and FreeBSD (X11)
 gpg --armor --export-secret-key joe@foo.bar | xclip -selection clipboard -i
-
-# FreeBSD (assuming BSD base64)
-gpg --armor --export-secret-key joe@foo.bar | xclip
 ```
 
 Paste your clipboard as a [`secret`](https://help.github.com/en/actions/configuring-and-managing-workflows/creating-and-storing-encrypted-secrets)
@@ -71,9 +65,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       -
-        name: Checkout
-        uses: actions/checkout@v4
-      -
         name: Import GPG key
         uses: step-security/ghaction-import-gpg@v6
         with:
@@ -85,6 +76,9 @@ jobs:
 ```
 
 ### Sign commits
+
+To let GitHub verify commits signed by this workflow,
+[add the corresponding public GPG key to your GitHub account](https://docs.github.com/en/authentication/managing-commit-signature-verification/adding-a-gpg-key-to-your-github-account).
 
 ```yaml
 name: import-gpg
@@ -119,8 +113,9 @@ jobs:
 
 ### Use a subkey
 
-With the input `fingerprint`, you can specify which one of the subkeys in a GPG
-key you want to use for signing.
+Use `fingerprint` to select a subkey from the supplied GPG key. When
+`git_user_signingkey` is enabled, select a signing-capable key. Git uses
+that exact key even if a newer signing subkey is available.
 
 ```yaml
 name: import-gpg
@@ -133,9 +128,6 @@ jobs:
   import-gpg:
     runs-on: ubuntu-latest
     steps:
-      -
-        name: Checkout
-        uses: actions/checkout@v4
       -
         name: Import GPG key
         uses: step-security/ghaction-import-gpg@v6
@@ -185,9 +177,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       -
-        name: Checkout
-        uses: actions/checkout@v4
-      -
         name: Import GPG key
         uses: step-security/ghaction-import-gpg@v6
         with:
@@ -213,7 +202,7 @@ The following inputs can be used as `step.with` keys:
 | `git_tag_gpgsign`     | Bool   | Sign all tags automatically. (default `false`)                                             |
 | `git_push_gpgsign`    | String | Sign all pushes automatically. (default `if-asked`)                                        |
 | `git_committer_name`  | String | Set commit author's name (defaults to the name associated with the GPG key)                |
-| `git_committer_email` | String | Set commit author's email (defaults to the email address associated with the GPG key)      |
+| `git_committer_email` | String | Committer email from a valid GPG user ID (defaults to the primary user ID's email)         |
 | `workdir`             | String | Working directory (below repository root) (default `.`)                                    |
 | `fingerprint`         | String | Specific fingerprint to use (subkey)                                                       |
 

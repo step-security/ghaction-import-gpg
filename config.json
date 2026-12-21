@@ -5,8 +5,8 @@
   "action_type": "node",
   "upstream": {
     "repository": "crazy-max/ghaction-import-gpg",
-    "synced_tag": "v7.0.0",
-    "synced_commit": "2dc316deee8e90f13e1a351ab510b4d5bc0c82cd",
+    "synced_tag": "v7.1.0",
+    "synced_commit": "a5df6135843fedd691afbe38f541d68ee155b7fb",
     "archived": false
   },
   "build": {

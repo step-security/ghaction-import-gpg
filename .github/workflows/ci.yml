@@ -4,7 +4,6 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
-# https://docs.github.com/en/actions/using-workflows/workflow-syntax-for-github-actions#permissions
 permissions:
   contents: read
 
@@ -18,13 +17,10 @@ on:
     tags:
       - 'v*'
   pull_request:
-    branches:
-      - 'master'
-      - 'releases/v*'
 
 jobs:
   gpg:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     steps:
       - name: Harden Runner
         uses: step-security/harden-runner@4d991eb9b905ef189e4c376166672c3f2f230481 # v2.11.0
@@ -81,11 +77,14 @@ jobs:
         name: Get test key and passphrase
         uses: actions/github-script@60a0d83039c74a4aee543508d2ffcb1c3799cdea # v7.0.1
         id: test
+        env:
+          INPUT_KEY: ${{ matrix.key }}
         with:
           script: |
             const fs = require('fs');
-            core.setOutput('pgp', fs.readFileSync('tests/fixtures/${{ matrix.key }}.pgp', {encoding: 'utf8'}));
-            core.setOutput('passphrase', fs.readFileSync('tests/fixtures/${{ matrix.key }}.pass', {encoding: 'utf8'}));
+            const inpKey = core.getInput('key');
+            core.setOutput('pgp', fs.readFileSync(`tests/fixtures/${inpKey}.pgp`, {encoding: 'utf8'}));
+            core.setOutput('passphrase', fs.readFileSync(`tests/fixtures/${inpKey}.pass`, {encoding: 'utf8'}));
       -
         name: Import GPG
         uses: ./
@@ -133,11 +132,14 @@ jobs:
         name: Get test key and passphrase
         uses: actions/github-script@60a0d83039c74a4aee543508d2ffcb1c3799cdea # v7.0.1
         id: test
+        env:
+          INPUT_KEY: ${{ matrix.key }}
         with:
           script: |
             const fs = require('fs');
-            core.setOutput('pgp-base64', fs.readFileSync('tests/fixtures/${{ matrix.key }}-base64.pgp', {encoding: 'utf8'}));
-            core.setOutput('passphrase', fs.readFileSync('tests/fixtures/${{ matrix.key }}.pass', {encoding: 'utf8'}));
+            const inpKey = core.getInput('key');
+            core.setOutput('pgp-base64', fs.readFileSync(`tests/fixtures/${inpKey}-base64.pgp`, {encoding: 'utf8'}));
+            core.setOutput('passphrase', fs.readFileSync(`tests/fixtures/${inpKey}.pass`, {encoding: 'utf8'}));
       -
         name: Import GPG
         uses: ./
@@ -195,11 +197,14 @@ jobs:
         name: Get test key and passphrase
         uses: actions/github-script@60a0d83039c74a4aee543508d2ffcb1c3799cdea # v7.0.1
         id: test
+        env:
+          INPUT_KEY: ${{ matrix.key }}
         with:
           script: |
             const fs = require('fs');
-            core.setOutput('pgp', fs.readFileSync('tests/fixtures/${{ matrix.key }}.pgp', {encoding: 'utf8'}));
-            core.setOutput('passphrase', fs.readFileSync('tests/fixtures/${{ matrix.key }}.pass', {encoding: 'utf8'}));
+            const inpKey = core.getInput('key');
+            core.setOutput('pgp', fs.readFileSync(`tests/fixtures/${inpKey}.pgp`, {encoding: 'utf8'}));
+            core.setOutput('passphrase', fs.readFileSync(`tests/fixtures/${inpKey}.pass`, {encoding: 'utf8'}));
       -
         name: Import GPG
         id: import_gpg
