@@ -20,7 +20,6 @@ ___
 * [Customizing](#customizing)
   * [inputs](#inputs)
   * [outputs](#outputs)
-* [Contributing](#contributing)
 * [License](#license)
 
 ## Features
@@ -65,8 +64,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       -
+        name: Checkout
+        uses: actions/checkout@v7
+
+      -
         name: Import GPG key
-        uses: step-security/ghaction-import-gpg@v6
+        uses: step-security/ghaction-import-gpg@v7
         with:
           gpg_private_key: ${{ secrets.GPG_PRIVATE_KEY }}
           passphrase: ${{ secrets.PASSPHRASE }}
@@ -93,10 +96,10 @@ jobs:
     steps:
       -
         name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       -
         name: Import GPG key
-        uses: step-security/ghaction-import-gpg@v6
+        uses: step-security/ghaction-import-gpg@v7
         with:
           gpg_private_key: ${{ secrets.GPG_PRIVATE_KEY }}
           passphrase: ${{ secrets.PASSPHRASE }}
@@ -129,8 +132,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       -
+        name: Checkout
+        uses: actions/checkout@v7
+
+      -
         name: Import GPG key
-        uses: step-security/ghaction-import-gpg@v6
+        uses: step-security/ghaction-import-gpg@v7
         with:
           gpg_private_key: ${{ secrets.GPG_PRIVATE_KEY }}
           passphrase: ${{ secrets.PASSPHRASE }}
@@ -177,8 +184,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       -
+        name: Checkout
+        uses: actions/checkout@v7
+
+      -
         name: Import GPG key
-        uses: step-security/ghaction-import-gpg@v6
+        uses: step-security/ghaction-import-gpg@v7
         with:
           gpg_private_key: ${{ secrets.GPG_PRIVATE_KEY }}
           passphrase: ${{ secrets.PASSPHRASE }}
@@ -220,3 +231,7 @@ The following outputs are available:
 | `keyid`       | String | Low 64 bits of the X.509 certificate SHA-1 fingerprint                                                                          |
 | `name`        | String | Name associated with the GPG key                                                                                                |
 | `email`       | String | Email address associated with the GPG key                                                                                       |
+
+## License
+
+MIT. See `LICENSE` for more details.

@@ -18,7 +18,7 @@ on:
       yarn_version:
         required: false
         type: string
-        default: "3.6.3"
+        default: "4.19.0"
       mode:
         description: "Run mode: cherry-pick or verify"
         required: false
@@ -29,7 +29,7 @@ on:
         default: "24"
 
   pull_request:
-    types: [labeled, opened, synchronize]      
+    types: [labeled, opened, synchronize]
 
 permissions:
   contents: write
@@ -47,6 +47,6 @@ jobs:
       base_branch: ${{ inputs.base_branch }}
       script: ${{ inputs.script }}
       package_manager: ${{ inputs.package_manager }}
-      yarn_version: '3.6.3'
+      yarn_version: ${{ inputs.yarn_version }}
       mode: ${{ github.event_name == 'pull_request' && 'verify' || inputs.mode }}
       node_version: "${{ inputs.node_version || '24' }}"
