@@ -65,7 +65,7 @@ async function run(): Promise<void> {
       core.info(`Homedir    : ${dirs.homedir}`);
     });
 
-    const privateKey = await openpgp.readPrivateKey(inputs.gpgPrivateKey);
+    const privateKey = await openpgp.readPrivateKey(inputs.gpgPrivateKey, inputs.fingerprint);
     await core.group(`GPG private key info`, async () => {
       core.info(`Fingerprint  : ${privateKey.fingerprint}`);
       core.info(`KeyID        : ${privateKey.keyID}`);
@@ -74,19 +74,14 @@ async function run(): Promise<void> {
       core.info(`CreationTime : ${privateKey.creationTime}`);
     });
 
-    stateHelper.setFingerprint(privateKey.fingerprint);
-
-    let fingerprint = privateKey.fingerprint;
-    if (inputs.fingerprint) {
-      fingerprint = inputs.fingerprint;
-    }
+    const fingerprint = inputs.fingerprint || privateKey.fingerprint;
 
     await core.group(`Fingerprint to use`, async () => {
       core.info(fingerprint);
     });
 
     await core.group(`Importing GPG private key`, async () => {
-      await gpg.importKey(inputs.gpgPrivateKey).then(stdout => {
+      await gpg.importKey(inputs.gpgPrivateKey, stateHelper.saveKeyCleanup).then(stdout => {
         core.info(stdout);
       });
     });
@@ -139,16 +134,16 @@ async function run(): Promise<void> {
     });
 
     if (inputs.gitUserSigningkey) {
-      core.info('Setting GPG signing keyID for this Git repository');
-      await git.setConfig('user.signingkey', privateKey.keyID, inputs.gitConfigGlobal);
-
       const userEmail = inputs.gitCommitterEmail || privateKey.email;
       const userName = inputs.gitCommitterName || privateKey.name;
 
-      if (userEmail != privateKey.email) {
-        core.setFailed(`Committer email "${inputs.gitCommitterEmail}" (name: "${inputs.gitCommitterName}") does not match GPG private key email "${privateKey.email}" (name: "${privateKey.name}")`);
+      if (!(await privateKey.hasEmail(userEmail))) {
+        core.setFailed(`Committer email "${userEmail}" does not match any valid user ID on the GPG key`);
         return;
       }
+
+      core.info('Setting GPG signing keyID for this Git repository');
+      await git.setConfig('user.signingkey', inputs.fingerprint ? `${fingerprint}!` : privateKey.keyID, inputs.gitConfigGlobal);
 
       core.info(`Configuring Git committer (${userName} <${userEmail}>)`);
       await git.setConfig('user.name', userName, inputs.gitConfigGlobal);
@@ -173,14 +168,17 @@ async function run(): Promise<void> {
 }
 
 async function cleanup(): Promise<void> {
-  if (stateHelper.fingerprint.length <= 0) {
-    core.debug('Primary key fingerprint is not defined. Skipping cleanup.');
+  if (!stateHelper.keyCleanup) {
     return;
   }
+  const keys: gpg.KeyCleanup = JSON.parse(stateHelper.keyCleanup);
+  process.env.GNUPGHOME = keys.homedir;
   try {
-    core.info(`Removing key ${stateHelper.fingerprint}`);
-    await gpg.deleteKey(stateHelper.fingerprint);
-
+    await gpg.deleteImportedKeys(keys);
+  } catch (error) {
+    core.warning(error.message);
+  }
+  try {
     core.info('Killing GnuPG agent');
     await gpg.killAgent();
   } catch (error) {

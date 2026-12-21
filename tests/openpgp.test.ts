@@ -1,6 +1,7 @@
 import {describe, expect, it} from 'vitest';
 import * as fs from 'fs';
 import * as path from 'path';
+import {generateKey} from 'openpgp';
 
 import * as openpgp from '../src/openpgp';
 
@@ -30,6 +31,22 @@ const userInfos = [
     keygrips: ['F5C3ABFAAB36B427FD98C4EDD0387E08EA1E8092', 'DEE0FC98F441519CA5DE5D79773CB29009695FEB']
   }
 ];
+
+it('rejects a fingerprint belonging to a different key', async () => {
+  await expect(openpgp.readPrivateKey(userInfos[0].pgp, userInfos[1].fingerprint)).rejects.toThrow('does not belong to the supplied GPG key');
+});
+
+it('rejects a revoked secondary identity while retaining the primary identity', async () => {
+  const {privateKey} = await generateKey({
+    userIDs: [{email: 'primary@example.com'}, {email: 'revoked@example.com'}],
+    format: 'object'
+  });
+  privateKey.users[1] = await privateKey.users[1].revoke(privateKey.keyPacket);
+  const key = await openpgp.readPrivateKey(privateKey.armor());
+  expect(key.email).toBe('primary@example.com');
+  expect(await key.hasEmail(key.email)).toBe(true);
+  expect(await key.hasEmail('revoked@example.com')).toBe(false);
+});
 
 for (const userInfo of userInfos) {
   // eslint-disable-next-line vitest/valid-title
